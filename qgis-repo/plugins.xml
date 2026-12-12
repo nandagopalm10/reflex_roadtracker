@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugins>
+  <pyqgis_plugin name="TerraByte Road Extractor" version="0.7.0" plugin_id="terrabyte_roads">
+    <description>Draw roads, rail, waterways and power lines from your imagery. Requires a TerraByte account; the imagery you choose is uploaded to TerraByte's cloud service to run the model and is not kept.</description>
+    <about>Road Extractor draws seven line types (highway, local road, path, railway, waterway, runway and power line) from an aerial or satellite raster you already have in QGIS. A TerraByte account is required: sign in with it, pick a raster, draw a rectangle and run the model. The imagery inside the rectangle is uploaded to TerraByte's cloud service to run the model and is not kept; the lines come back to the map. Review lines in the same panel, preview or apply joins across tile boundaries, and export a GeoPackage, GeoJSON or Shapefile layer. Road geometry turns roads into double-edge boundaries traced in your imagery and keeps paths as single centerlines. Each run uses tiles from your monthly allowance, and the run check shows the tiles before you start. Needs an internet connection.</about>
+    <version>0.7.0</version>
+    <qgis_minimum_version>3.44</qgis_minimum_version>
+    <qgis_maximum_version>4.99</qgis_maximum_version>
+    <homepage>https://terrabyte.ai</homepage>
+    <file_name>terrabyte_roads-0.7.0.zip</file_name>
+    <icon>https://raw.githubusercontent.com/nandagopalm10/reflex_roadtracker/main/qgis-repo/icon.png</icon>
+    <author_name>TerraByte</author_name>
+    <download_url>https://raw.githubusercontent.com/nandagopalm10/reflex_roadtracker/main/qgis-repo/terrabyte_roads-0.7.0.zip</download_url>
+    <uploaded_by>TerraByte</uploaded_by>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+    <tracker>https://github.com/TerraByteAI/qgis-TerraByte-plugin/issues</tracker>
+    <repository>https://github.com/TerraByteAI/qgis-TerraByte-plugin</repository>
+    <tags>roads,road extraction,roads detection,vectorization,aerial imagery,satellite imagery,deep learning,remote sensing</tags>
+    <changelog>0.7.0: Road geometry: turn extracted lines into double-edge roads measured in the imagery (Road_Boundaries, Road_Surface), single-line paths (Path_Centerlines) and a combined Hybrid_Network, with a geometry extraction mode, per-class geometry settings and straight, parallel road edges; export to GeoPackage, Shapefile, DGN or a QGIS project.</changelog>
+  </pyqgis_plugin>
+</plugins>

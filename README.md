@@ -18,6 +18,25 @@ have in QGIS and adds them to the map as lines you can review and export.
 - Or build the ZIP yourself with `python tools/build_plugin_zip.py` (it is written to `dist/`), then in QGIS use
   **Plugins > Manage and Install Plugins > Install from ZIP**.
 
+### Install from this GitHub repository (with updates)
+
+This repository is also a QGIS plugin repository: `qgis-repo/` holds the built plugin and a `plugins.xml` that
+describes it.
+
+1. In QGIS, open **Plugins > Manage and Install Plugins > Settings**, and under *Plugin Repositories* select **Add…**.
+2. Name: `Reflex roadtracker`. URL:
+   `https://raw.githubusercontent.com/nandagopalm10/reflex_roadtracker/main/qgis-repo/plugins.xml`. Select **OK**,
+   then **Reload all repositories**.
+3. Open **All** (or **Not installed**), search for **TerraByte Road Extractor**, and select **Install Plugin**.
+
+QGIS checks the repository when it starts and offers each new version under **Upgradeable**.
+
+To publish a new version: raise `version` in `terrabyte_roads/metadata.txt`, run `python tools/make_qgis_repo.py`,
+then commit `qgis-repo/` and push.
+
+GitHub's **Code > Download ZIP** is not a plugin ZIP: it holds the whole repository, with the plugin one folder too
+deep, so QGIS can't install it.
+
 ## Use
 
 1. Open Road Extractor from the QGIS toolbar and sign in with your TerraByte account.
