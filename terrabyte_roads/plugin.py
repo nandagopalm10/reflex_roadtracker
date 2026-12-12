@@ -295,6 +295,7 @@ class TerraByteRoadsPlugin(QObject):
         self.menu_actions = {}
         entries = [("open", "Open Road Extractor panel", lambda: self.open_panel(), icon),
                    (None, None, None, None),
+                   ("road_geometry", "Road geometry from a roads layer…", self.open_road_geometry, drawn("layers")),
                    ("settings", "Settings", lambda: self.open_panel("ST-Account"), drawn("crosshair")),
                   ]
         for key, text, fn, ic in entries:
@@ -369,6 +370,21 @@ class TerraByteRoadsPlugin(QObject):
             self.flow.go(board or self.flow.entry_board())
         self.dock.show()
         self.dock.raise_()
+
+    def open_road_geometry(self) -> None:
+        """Road geometry on the selected layer: an exported roads layer, or any line layer with a class_id field."""
+        from qgis.core import Qgis
+
+        from .ui.flow.road_geometry import is_centerline_layer, open_dialog, source_from_layer
+
+        layer = self.iface.activeLayer()
+        if not is_centerline_layer(layer):
+            self.iface.messageBar().pushMessage(
+                "Road Extractor", "Select a roads line layer (one with a class_id field) in the Layers panel first.",
+                Qgis.MessageLevel.Info, 6)
+            return
+        self._road_geometry = open_dialog(source_from_layer(layer), self.settings, self.iface.mainWindow(),
+                                          getattr(self, "tasks", None))
 
     def _on_dock_visibility(self, visible: bool) -> None:
         if self.action is not None and self.action.isChecked() != bool(visible):

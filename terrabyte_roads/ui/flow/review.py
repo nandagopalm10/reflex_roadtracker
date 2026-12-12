@@ -1507,6 +1507,16 @@ class RvKeep(ReviewScreen):
         l4.addWidget(self.deleted_row)
         self.deleted_row.hide()
         self.body.addWidget(c4)
+        geo = card(name="roadGeometryCard")
+        geo_col = vbox(geo, margins=(14, 12, 14, 12), spacing=8)
+        geo_col.addWidget(_card_title("Road geometry", "roadGeometryHeading"))
+        geo_col.addWidget(label("Turn the kept lines into double-edge roads (measured in the imagery) and single-line "
+                                "paths, as new editable layers.", muted=True, name="roadGeometryNote"))
+        self.geometry_btn = button("Road geometry…", name="roadGeometryButton", on_click=self._open_road_geometry)
+        set_tip(self.geometry_btn, "Choose the geometry for each line type and build road edges, road surfaces and "
+                                   "path centerlines")
+        geo_col.addWidget(self.geometry_btn, 0, Qt.AlignmentFlag.AlignLeft)
+        self.body.addWidget(geo)
         self.body.addStretch(1)
         self.exit_btn = secondary_pill("Exit", "exitButton")
         self.exit_btn.clicked.connect(lambda: ctx.go("RV-Exit"))
@@ -1775,6 +1785,17 @@ class RvKeep(ReviewScreen):
         s.handle_action("delete")
         if had_focus and self.undo_link.isVisibleTo(self) and self.undo_link.isEnabled():
             self.undo_link.setFocus()
+
+    def _open_road_geometry(self) -> None:
+        """The road geometry dialog on the review's visible lines (as they are now, with the user's edits)."""
+        s = self.sess
+        if s is None:
+            return
+        from .road_geometry import open_dialog, source_from_session
+
+        bridge = getattr(self.ctx, "bridge_ctx", None)
+        self._road_geometry = open_dialog(source_from_session(s, self.ctx), getattr(self.ctx, "settings", None),
+                                          self.window(), getattr(bridge, "tasks", None))
 
     def _open_export(self) -> None:
         self._flush_gap()

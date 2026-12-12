@@ -27,6 +27,46 @@ have in QGIS and adds them to the map as lines you can review and export.
 5. To join lines across tile boundaries, compare **Original** and **Stitched**, choose a gap distance, and select **Stitch**. You can also apply the previewed joins in the export dialog.
 6. Export to GeoPackage, GeoJSON, or Shapefile. The dialog shows the line count and total length for the selected stitching option. Each feature includes `class`, `class_id`, and `length_m`.
 
+## Road geometry: double-edge roads and single-line paths
+
+The model returns centerlines. **Road geometry** turns them into the geometry each line type needs: roads become their
+real left and right edges, traced in your imagery, and paths stay single centerlines.
+
+Open it from the review (**Road geometry…** card) to use the lines you kept, or select an exported roads layer (any
+line layer with a `class_id` field) and choose **TerraByte > Road geometry from a roads layer…**.
+
+1. **Geometry extraction mode**: *Original Centerline* (the lines as extracted), *Double-Edge Roads*, *Single-Line
+   Paths* or *Hybrid Extraction* (both, plus a combined network).
+2. **Feature classes**: set each line type to *Double edge*, *Single line* or *Exclude*. The defaults are Highway and
+   Local road set to double edge, Path set to single line, and the rest excluded. The model's classes are coarse:
+   *Highway* covers highways and main roads. *Local road* covers residential, village, paved, unpaved and
+   farm roads. *Path* covers footpaths, pedestrian ways and trails. The minimum and maximum widths limit how far out the
+   edge search goes. The fallback width is used only where no edge can be seen.
+3. **Imagery for road edges**: the raster the lines came from. It is selected automatically when you start from the
+   review.
+4. **Build road geometry** adds editable layers in a *Road geometry* group:
+   - `Road_Boundaries`: road edge lines. Fields: `side` (left/right of the centerline's direction), `ring`
+     (outer, or inner for medians and islands), `method` (detected, or estimated), `road_id`, `class`, `class_id` and
+     `length_m`. Drawn as thin red lines, dashed where estimated.
+   - `Road_Surface`: road surface polygons. Fields: `class_ids`, `road_ids`, `method`, `detect_pct`, `area_m2` and
+     `width_m`. Drawn with no fill.
+   - `Path_Centerlines`: cleaned single-line paths. Fields: `source_ids` (the original line ids) and `length_m`.
+   - `Hybrid_Network`: road edges and path centerlines in one layer, with a `role` field.
+5. **Export** writes the layers to a GeoPackage, Shapefiles, DGN files (geometry only) or a QGIS project
+   (`.qgz` plus a GeoPackage, with the styles).
+
+How the edges are found: each road centerline is sampled every 1 to 2 pixels. Across the line, the road's own colour
+is learnt from the pixels on the centerline over about 20 m of road. Each side's edge is where the ground stops
+matching that colour. Short stretches with no visible edge (cars, shadows, junctions) are bridged from their
+neighbours. Long ones get the class's fallback width and are labelled `estimated`. All road strips are merged, so
+surfaces join at junctions without internal lines. Holes smaller than the set size are filled, and medians and islands
+are kept. Large images are processed in 1024 px chunks with overlapping margins, so chunk edges don't show.
+
+**Straight, parallel edges** (on by default, under *Edge detection* in the dialog): each road gets one width, the
+median of the widths measured along it. Its centerline is smoothed, moved onto the road's measured middle, and turned
+into exact straight segments wherever it runs straight. Both edges then run at that width either side of it, so they
+are clean parallel lines. Turn it off to have the edges follow the width measured at every point instead.
+
 The cloud service address can be overridden with the `TERRABYTE_ROADS_CLOUD_URL` environment variable or the
 `terrabyte_roads/cloud/base_url` plugin setting.
 
